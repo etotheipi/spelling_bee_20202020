@@ -44,10 +44,15 @@
 </header>
 
 <main class="page">
-  <p class="how">Write each word 20 times. Tap the yellow button to hear a word.</p>
+  <ul class="how">
+    <li>Write each word 20 times.</li>
+    <li>Its definition and a sample sentence are below each one.</li>
+    <li>Tap the yellow button to hear its pronunciation.</li>
+    <li>To improve retention, write each word 10 times in one session, then another 10 times later in the day.</li>
+  </ul>
   <p class="visually-hidden" id="status" role="status"></p>
   <ol class="words" id="words"></ol>
-  <noscript><p class="how">This page needs JavaScript turned on to pick the day's words.</p></noscript>
+  <noscript><p class="notice">This page needs JavaScript turned on to pick the day's words.</p></noscript>
 </main>
 
 <template id="entry-template">

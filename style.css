@@ -175,9 +175,19 @@ h1 {
   );
 }
 
-.how {
+.how,
+.notice {
+  max-width: 34rem;
   margin: 0 0 0.5rem calc(var(--number-col) + var(--gap));
   color: var(--ink-soft);
+}
+
+.how {
+  padding-left: 1.15rem;
+}
+
+.how li + li {
+  margin-top: 0.2rem;
 }
 
 .words {
