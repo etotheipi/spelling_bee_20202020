@@ -1,4 +1,4 @@
-// Puts the day's words on the page and wires up the day buttons and the voice.
+// Puts the day's words on the page and wires up the day buttons and the recordings.
 (function () {
   'use strict';
 
@@ -14,7 +14,6 @@
   const prevButton = document.getElementById('prev-day');
   const todayButton = document.getElementById('go-today');
   const nextButton = document.getElementById('next-day');
-  const howEl = document.getElementById('how');
   const statusEl = document.getElementById('status');
   const listEl = document.getElementById('words');
   const entryTemplate = document.getElementById('entry-template');
@@ -62,7 +61,7 @@
     document.title = `Day ${dayNumber}: ${entries.length} spelling words`;
     statusEl.textContent = `Showing day ${dayNumber}, ${dateText}.`;
 
-    stopSpeaking();
+    stopPlaying();
     listEl.replaceChildren(...entries.map(buildEntry));
   }
 
@@ -73,7 +72,7 @@
 
     const speakButton = item.querySelector('.speak');
     speakButton.setAttribute('aria-label', `Hear ${entry.word}`);
-    speakButton.dataset.say = entry.say || entry.word;
+    speakButton.dataset.audio = WordAudio.fileFor(entry.word);
 
     item.querySelector('.definition').textContent = entry.def;
     fillSentence(item.querySelector('.sentence'), entry);
@@ -100,52 +99,35 @@
     sentenceEl.append(entry.sentence.slice(0, at), mark, entry.sentence.slice(at + entry.word.length));
   }
 
-  // ---------- Saying a word out loud ----------
+  // ---------- Playing a word's recording ----------
 
-  const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
-  let voice = null;
+  const player = new Audio();
+  let playingButton = null;
+  let playCount = 0;
 
-  // Use a clear American English voice when the device has one.
-  function chooseVoice() {
-    const english = synth.getVoices().filter((v) => /^en\b/i.test(v.lang));
-    const american = english.filter((v) => /^en[-_]US/i.test(v.lang));
-    const pool = american.length ? american : english;
-    voice =
-      pool.find((v) => /Google US English|Samantha|Ava|Aria|Jenny/.test(v.name)) ||
-      pool.find((v) => v.default) ||
-      pool[0] ||
-      null;
-  }
-
-  function speak(text, button) {
-    if (!voice) chooseVoice();
-    stopSpeaking();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = voice ? voice.lang : 'en-US';
-    if (voice) utterance.voice = voice;
-    utterance.rate = 0.85; // a little slower than normal, so every syllable is clear
-    utterance.onstart = () => button.classList.add('is-speaking');
-    utterance.onend = utterance.onerror = () => button.classList.remove('is-speaking');
-    synth.speak(utterance);
-  }
-
-  function stopSpeaking() {
-    if (synth) synth.cancel();
-  }
-
-  if (synth) {
-    chooseVoice();
-    if (typeof synth.addEventListener === 'function') synth.addEventListener('voiceschanged', chooseVoice);
-    listEl.addEventListener('click', (event) => {
-      const button = event.target.closest('.speak');
-      if (button) speak(button.dataset.say, button);
+  function play(button) {
+    stopPlaying();
+    const thisPlay = ++playCount;
+    playingButton = button;
+    button.classList.add('is-speaking');
+    player.src = button.dataset.audio;
+    player.play().catch(() => {
+      // The recording could not be played. Ignore the notice if a newer tap has already taken over.
+      if (thisPlay === playCount) stopPlaying();
     });
-    window.addEventListener('pagehide', stopSpeaking);
-  } else {
-    document.body.classList.add('no-speech');
-    howEl.textContent =
-      'Write each word 20 times. This browser cannot read words aloud. Open the page in Chrome, Safari or Edge to hear them.';
   }
+
+  function stopPlaying() {
+    player.pause();
+    if (playingButton) playingButton.classList.remove('is-speaking');
+    playingButton = null;
+  }
+
+  player.addEventListener('ended', stopPlaying);
+  listEl.addEventListener('click', (event) => {
+    const button = event.target.closest('.speak');
+    if (button) play(button);
+  });
 
   render();
 })();

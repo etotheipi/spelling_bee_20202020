@@ -1,5 +1,4 @@
-/* A composition notebook: marbled cover with a label on top, ruled practice
-   paper underneath. */
+/* A plain header above a sheet of ruled practice paper. */
 
 :root {
   --paper: #fbfcfd;
@@ -10,12 +9,11 @@
   --pencil: #ffc72c;       /* yellow No. 2 pencil */
   --pencil-dark: #f0b000;
   --highlight: #ffe98a;
-  --cover: #1d1d1f;
+  --band: #edf4fb;         /* pale blue header */
 
   --font-text: "Andika", "Atkinson Hyperlegible", Verdana, system-ui, sans-serif;
-  --font-display: "Besley", Rockwell, "Roboto Slab", Georgia, serif;
 
-  --column: 44rem;        /* width of the label and of the page */
+  --column: 44rem;        /* width of the header and of the page */
   --gutter: 1rem;         /* space at the page edges */
   --number-col: 2.25rem;  /* margin column holding the word numbers */
   --gap: 1.25rem;         /* between numbers and words; the red line runs down its middle */
@@ -55,41 +53,28 @@ button {
   white-space: nowrap;
 }
 
-/* ---------- Cover and label ---------- */
+/* ---------- Header ---------- */
 
-.cover {
-  position: relative;
-  padding: clamp(0.9rem, 4vw, 2.5rem) 0.75rem;
-  background: var(--cover);
-  overflow: hidden;
+.masthead {
+  padding: clamp(1.1rem, 3.5vw, 2rem) var(--gutter) clamp(1rem, 3vw, 1.6rem);
+  background: var(--band);
+  border-bottom: 2px solid var(--rule);
 }
 
-.marble {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.label {
-  position: relative;
-  max-width: var(--column);
+.masthead-inner {
+  max-width: calc(var(--column) - 2 * var(--gutter));
   margin-inline: auto;
-  padding: clamp(0.9rem, 3vw, 1.5rem) clamp(0.9rem, 3.5vw, 1.75rem);
-  background: var(--paper);
-  border: 2px solid var(--cover);
-  border-radius: 6px;
-  box-shadow: 0 0 0 6px var(--paper);
 }
 
 h1 {
   margin: 0;
-  font: 800 clamp(1.45rem, 1rem + 2.6vw, 2.4rem)/1.12 var(--font-display);
-  letter-spacing: -0.01em;
+  font-size: clamp(1.4rem, 1rem + 2.2vw, 2.1rem);
+  font-weight: 700;
+  line-height: 1.2;
   text-wrap: balance;
 }
 
-/* "Day ____  Date ____": the lines you fill in on a notebook label. */
+/* "Day ____  Date ____": lines to fill in, like the top of a worksheet. */
 .fields {
   display: flex;
   flex-wrap: wrap;
@@ -353,10 +338,6 @@ h1 {
   .speak:active {
     transform: none;
   }
-}
-
-.no-speech .speak {
-  display: none;
 }
 
 .definition,

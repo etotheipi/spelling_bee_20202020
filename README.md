@@ -1,7 +1,8 @@
 # 20 words, 20 times, 20 minutes, 20 days
 
 A one-page site that shows 20 spelling words a day for handwriting practice.
-Each word has a definition, a sample sentence and a button that says it aloud.
+Each word has a definition, a sample sentence and a button that plays a
+recording of it.
 
 It is a plain static site (no build step), served by GitHub Pages from the
 `main` branch.
@@ -41,10 +42,33 @@ so change them between rounds rather than in the middle of one.
 
 ## Editing words
 
-Each entry in `js/words.js` has the word, a definition and a sentence. Two
-optional fields: `alt` for an accepted alternative spelling, and `say` for a
-phonetic hint when the browser's voice mispronounces the real spelling
-(for example `say: "shar pay"` for sharpei).
+Each entry in `js/words.js` has the word, a definition and a sentence, plus an
+optional `alt` for an accepted alternative spelling.
+
+## Recordings
+
+Every word has a recording in `audio/`, named after the word
+(`audio/addis-ababa.mp3`). They were made with the
+[Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) voice model by
+`tools/make_audio.py`. After adding or changing a word, run:
+
+```
+uv run tools/make_audio.py                     # records any word that has no file yet
+uv run tools/make_audio.py --only Krio duende  # records these words again
+uv run tools/make_audio.py --dry-run           # only prints how each word will be said
+```
+
+It needs [uv](https://docs.astral.sh/uv/), `node` and `ffmpeg`. The first run
+downloads the model (about 330 MB) from Hugging Face; pass
+`--model-dir /path/to/Kokoro-82M` to use a copy already on disk. `--voice` and
+`--speed` change the voice and pace.
+
+The model works out the pronunciation from the spelling, which is right for
+most words. When it is wrong, give the word a `say` in `js/words.js` and
+record it again. `say` is either a respelling to read out as written
+(`say: "shar pay"`) or exact Kokoro phonemes between slashes
+(`say: "/ʃˌɑɹpˈA/"`); the dry run shows the phonemes of every word, which is
+the easiest way to learn the notation.
 
 ## Tests
 
@@ -53,7 +77,7 @@ node --test
 ```
 
 The tests cover the scheduling rules above and check that every word has a
-definition and a sentence that uses it. Two of them compare `js/words.js`
+definition, a sentence that uses it, and a recording. Two of them compare `js/words.js`
 with the original study list, `spelling_bee_words.yaml`. That file is listed
 in `.gitignore` so the full list stays out of the public repo, and those two
 tests are skipped when it is absent.
