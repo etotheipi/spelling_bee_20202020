@@ -1,0 +1,392 @@
+/* A composition notebook: marbled cover with a label on top, ruled practice
+   paper underneath. */
+
+:root {
+  --paper: #fbfcfd;
+  --ink: #23262d;          /* pencil graphite */
+  --ink-soft: #566070;
+  --rule: #9cc2e8;         /* blue handwriting lines */
+  --margin-line: #f08a97;  /* red margin line */
+  --pencil: #ffc72c;       /* yellow No. 2 pencil */
+  --pencil-dark: #f0b000;
+  --highlight: #ffe98a;
+  --cover: #1d1d1f;
+
+  --font-text: "Andika", "Atkinson Hyperlegible", Verdana, system-ui, sans-serif;
+  --font-display: "Besley", Rockwell, "Roboto Slab", Georgia, serif;
+
+  --column: 44rem;        /* width of the label and of the page */
+  --gutter: 1rem;         /* space at the page edges */
+  --number-col: 2.25rem;  /* margin column holding the word numbers */
+  --gap: 1.25rem;         /* between numbers and words; the red line runs down its middle */
+  --speak-size: 2.75rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1.0625rem/1.6 var(--font-text);
+  -webkit-text-size-adjust: 100%;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Cover and label ---------- */
+
+.cover {
+  position: relative;
+  padding: clamp(0.9rem, 4vw, 2.5rem) 0.75rem;
+  background: var(--cover);
+  overflow: hidden;
+}
+
+.marble {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.label {
+  position: relative;
+  max-width: var(--column);
+  margin-inline: auto;
+  padding: clamp(0.9rem, 3vw, 1.5rem) clamp(0.9rem, 3.5vw, 1.75rem);
+  background: var(--paper);
+  border: 2px solid var(--cover);
+  border-radius: 6px;
+  box-shadow: 0 0 0 6px var(--paper);
+}
+
+h1 {
+  margin: 0;
+  font: 800 clamp(1.45rem, 1rem + 2.6vw, 2.4rem)/1.12 var(--font-display);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+/* "Day ____  Date ____": the lines you fill in on a notebook label. */
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.5rem;
+  margin: clamp(0.8rem, 2.5vw, 1.2rem) 0 0;
+}
+
+.field {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.field-date {
+  flex: 1 1 14rem;
+}
+
+.field dt {
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+}
+
+.field dd {
+  margin: 0;
+  min-width: 5.5rem;
+  padding: 0 0.6rem 0.05rem 0.3rem;
+  border-bottom: 2px solid var(--ink);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.field-date dd {
+  flex: 1;
+}
+
+.day-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: clamp(0.8rem, 2.5vw, 1.2rem);
+}
+
+.day-nav button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0.3rem 0.95rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.day-nav button:hover:not(:disabled) {
+  background: var(--pencil);
+}
+
+.day-nav button:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+.day-nav svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* On narrow screens the arrows stand alone; the buttons keep their spoken names. */
+@media (max-width: 30rem) {
+  .wide-only {
+    display: none;
+  }
+}
+
+/* ---------- The page ---------- */
+
+.page {
+  --line-x: calc(var(--gutter) + var(--number-col) + var(--gap) / 2);
+  max-width: var(--column);
+  margin-inline: auto;
+  padding: 1.5rem var(--gutter) 4rem;
+  background: linear-gradient(
+    to right,
+    transparent calc(var(--line-x) - 1px),
+    var(--margin-line) calc(var(--line-x) - 1px),
+    var(--margin-line) calc(var(--line-x) + 1px),
+    transparent calc(var(--line-x) + 1px)
+  );
+}
+
+.how {
+  margin: 0 0 0.5rem calc(var(--number-col) + var(--gap));
+  color: var(--ink-soft);
+}
+
+.words {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: word;
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: var(--number-col) minmax(0, 1fr);
+  column-gap: var(--gap);
+  align-items: baseline;
+  padding-block: 1rem 1.3rem;
+  counter-increment: word;
+}
+
+.entry::before {
+  content: counter(word);
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: end;
+  color: var(--ink-soft);
+  font-weight: 700;
+}
+
+.entry > * {
+  grid-column: 2;
+}
+
+.entry-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* The word, sitting on handwriting-practice lines. Words of up to 11 letters
+   share one size; longer ones shrink just enough to fit the screen, so a word
+   is never cut off. */
+.headword {
+  --room: calc(
+    min(var(--column), 100vw) - 2 * var(--gutter) - var(--number-col) - var(--gap) - var(--speak-size) - 1.75rem
+  );
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  overflow: clip;
+  isolation: isolate;
+  white-space: nowrap;
+  font-size: min(2.25rem, calc(var(--room) / (max(var(--chars, 12), 11) * 0.66)));
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+}
+
+/* A zero-size marker resting on the text baseline. The three lines hang off it,
+   so they follow the real letter heights of whatever font is in use. */
+.guide {
+  display: inline-block;
+  position: relative;
+  width: 0;
+  height: 0;
+  vertical-align: baseline;
+}
+
+.guide::before,
+.guide::after,
+.guide > span {
+  content: "";
+  position: absolute;
+  left: 0;
+  z-index: -1;
+  width: 100vw;
+  border-top: max(1px, 0.05em) solid var(--rule); /* thinner when the word is smaller */
+}
+
+.guide::before {
+  top: 0; /* baseline */
+}
+
+.guide::after {
+  bottom: 1ex; /* midline, at the height of a small letter */
+  border-top-style: dashed;
+}
+
+.guide > span {
+  bottom: 1.42ex; /* top line, at the height of a capital */
+  bottom: 1cap;
+}
+
+.speak {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--speak-size);
+  height: var(--speak-size);
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--pencil);
+  cursor: pointer;
+}
+
+.speak:hover {
+  background: var(--pencil-dark);
+}
+
+.speak:active {
+  transform: scale(0.94);
+}
+
+.speak svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.speak .speaker {
+  fill: var(--ink);
+}
+
+.speak .wave {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+}
+
+.speak.is-speaking {
+  background: var(--pencil-dark);
+  box-shadow: 0 0 0 4px rgb(255 199 44 / 0.45);
+}
+
+.speak.is-speaking .wave {
+  animation: sound 0.9s ease-in-out infinite;
+}
+
+.speak.is-speaking .wave-2 {
+  animation-delay: 0.18s;
+}
+
+@keyframes sound {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .speak.is-speaking .wave {
+    animation: none;
+  }
+
+  .speak:active {
+    transform: none;
+  }
+}
+
+.no-speech .speak {
+  display: none;
+}
+
+.definition,
+.sentence,
+.alt {
+  max-width: 34rem;
+  margin: 0.3rem 0 0;
+}
+
+.definition {
+  margin-top: 0.45rem;
+}
+
+.sentence {
+  color: var(--ink-soft);
+  font-style: italic;
+}
+
+/* The word in its sentence, run over with a highlighter. */
+.sentence mark {
+  padding: 0 0.12em;
+  background: linear-gradient(to top, var(--highlight) 0 48%, transparent 48%);
+  color: var(--ink);
+}
+
+.alt {
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+}
+
+.alt strong {
+  color: var(--ink);
+}
